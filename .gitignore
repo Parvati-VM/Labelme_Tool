@@ -1,0 +1,11 @@
+yolov8-env/
+venv/
+__pycache__/
+*.pyc
+*.pyd
+*.dll
+*.lib
+*.pt
+*.pth
+*.jpg
+*.png

@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart waste vision</title>
+
+    <!-- CORRECT CSS LINK -->
+    <link rel="stylesheet" href="/static/css/labelme.css">
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-box h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .modal-box p {
+            color: #666;
+            margin-bottom: 25px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .modal-btn.register {
+            background-color: #22c55e;
+            color: white;
+        }
+
+        .modal-btn.register:hover {
+            background-color: #16a34a;
+        }
+
+        .modal-btn.login {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .modal-btn.login:hover {
+            background-color: #2563eb;
+        }
+    </style>
+</head>
+
+<body class="main-page">
+
+    <!-- NAVBAR -->
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-icon">⬢</span>
+            Smart waste vision
+        </div>
+
+        <nav>
+            <ul>
+                <li><a href="#" class="active">Home</a></li>
+                <!-- <li><a href="#">Datasets</a></li> -->
+                <li><a href="#about">About</a></li>
+                <li><a href="#how-it-works">How it Works</a></li>
+                {% if logged_in %}
+                    <li><a href="/dashboard">Upload</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <div class="nav-buttons">
+            {% if logged_in %}
+                <a href="/logout" class="btn signup-btn">Logout</a>
+            {% else %}
+                <a href="/login" class="btn login-btn">Login</a>
+                <a href="/register" class="btn signup-btn">Sign Up</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-text">
+            <h1>Smartwaste vision</h1>
+            <p>Welcome to our waste management platform.
+Here, you can easily upload an image and find out what type of waste it is.
+This helps you make better choices in handling waste properly.
+Together, we can create a cleaner and greener environment.</p>
+
+            <a href="javascript:void(0)" class="upload-btn" onclick="handleUploadClick()">Upload Image →</a>
+
+            <!-- <div class="features">
+                <p>✓ 99% Accuracy</p>
+                <p>✓ Real-time Detection</p>
+                <p>✓ 50+ Object Classes</p>
+            </div> -->
+        </div>
+
+        <div class="hero-image">
+            <img src="/static/uploads/images/OIP.webp" alt="Zero Waste Management system">
+        </div>
+    </section>
+
+    <section id="about" class="about-stack">
+        <article class="about-panel">
+            <div class="about-panel-content">
+                <div class="about-text">
+                    <p class="about-kicker">About Us</p>
+                    <h2>What This Platform Is</h2>
+                    <p>
+                        Smart Waste Vision is a complete image annotation platform for object detection projects. It is designed for students, researchers, and developers who need high-quality training data without using complex tools.
+                    </p>
+                    <p>
+                        The system takes users through the full pipeline: login or signup, image upload, object labeling, and model-ready output. This makes the workflow easy to understand and easy to explain in academic projects.
+                    </p>
+                </div>
+                <div class="about-visual">
+                    <img src="/static/uploads/images/about-overview.svg" alt="Overview of Smart Waste Vision platform workflow">
+                </div>
+            </div>
+        </article>
+
+        <article class="about-panel about-panel-alt">
+            <div class="about-panel-content">
+                <div class="about-text">
+                    <p class="about-kicker">Why Use It</p>
+                    <h2>Why This Website Is Useful</h2>
+                    <p>
+                        Object detection models are only as good as their training data. This platform helps users build structured, consistent annotations so that model performance improves and prediction errors are reduced.
+                    </p>
+                    <ul class="about-list">
+                        <li>Simple UI for beginners and students</li>
+                        <li>Multiple annotation modes for different object shapes</li>
+                        <li>AI support to reduce manual effort and save time</li>
+                    </ul>
+                </div>
+                <div class="about-visual">
+                    <img src="/static/uploads/images/about.svg" alt="Benefits of using Smart Waste Vision">
+                </div>
+            </div>
+        </article>
+
+        <article class="about-panel">
+            <div class="about-panel-content">
+                <div class="about-text">
+                    <p class="about-kicker">Why We Created It</p>
+                    <h2>The Purpose Behind This Project</h2>
+                    <p>
+                        We created this platform to solve a practical problem: annotation tools are often difficult for first-time users and time-consuming for small teams.
+                    </p>
+                    <p>
+                        Our goal was to build a clean and guided system where users can focus on data quality instead of tool complexity. The project also demonstrates how AI assistance can be integrated into real annotation workflows.
+                    </p>
+                </div>
+                <div class="about-visual">
+                    <img src="/static/uploads/images/about-why-created.svg" alt="Reason and motivation behind creating Smart Waste Vision">
+                </div>
+            </div>
+        </article>
+
+        <article class="about-panel about-panel-alt">
+            <div class="about-panel-content">
+                <div class="about-text">
+                    <p class="about-kicker">Complete Flow</p>
+                    <h2>How Users Work Step by Step</h2>
+                    <p>
+                        1) User arrives and creates an account (or logs in). 2) User uploads an image. 3) User labels objects using circle, rectangle, freehand, or AI polygon mode.
+                    </p>
+                    <p>
+                        In AI polygon mode, when the user taps an object, the system automatically captures its shape boundary. This is especially useful for irregular objects where manual drawing takes more time.
+                    </p>
+                    <p>
+                        4) User reviews and saves labels. 5) Data becomes ready for model training and object detection improvement.
+                    </p>
+                </div>
+                <div class="about-visual">
+                    <img src="/static/uploads/images/about-workflow.svg" alt="Detailed user workflow from login to AI-assisted labeling and training">
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section id="how-it-works" class="home-how-section">
+        <h2 class="home-how-title">How It Works</h2>
+
+        <div class="home-steps-row" id="homeHowSteps">
+            <article class="home-step-card" tabindex="0" role="button" aria-expanded="false">
+                <div class="home-step-number">1</div>
+                <div class="home-step-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 3.75a.75.75 0 0 1 .75.75v7.19l2.72-2.72a.75.75 0 1 1 1.06 1.06l-4 4a.75.75 0 0 1-1.06 0l-4-4a.75.75 0 1 1 1.06-1.06l2.72 2.72V4.5a.75.75 0 0 1 .75-.75Z"/>
+                        <path d="M3 15.75A2.25 2.25 0 0 1 5.25 13.5h3a.75.75 0 0 1 0 1.5h-3a.75.75 0 0 0-.75.75v2.5c0 .414.336.75.75.75h13.5a.75.75 0 0 0 .75-.75v-2.5a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 1 0-1.5h3A2.25 2.25 0 0 1 21 15.75v2.5A2.25 2.25 0 0 1 18.75 20.5H5.25A2.25 2.25 0 0 1 3 18.25v-2.5Z"/>
+                    </svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M4.5 6.5A2.5 2.5 0 0 0 2 9v8a2.5 2.5 0 0 0 2.5 2.5h15A2.5 2.5 0 0 0 22 17V9a2.5 2.5 0 0 0-2.5-2.5H16.8a1.5 1.5 0 0 1-1.16-.55l-.44-.55A2 2 0 0 0 13.64 4.5h-3.28a2 2 0 0 0-1.56.9l-.44.55a1.5 1.5 0 0 1-1.16.55H4.5Zm7.5 3a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm0 1.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Zm5-.75a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/>
+                    </svg>
+                </div>
+                <h3>Capture or Upload</h3>
+                <p>Capture an image using your camera or select and upload an image from your device</p>
+            </article>
+
+            <article class="home-step-card" tabindex="0" role="button" aria-expanded="false">
+                <div class="home-step-number">2</div>
+                <div class="home-step-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M10.2 3a2 2 0 0 0-1.42.58L3.58 8.78a2 2 0 0 0 0 2.83l8.81 8.81a2 2 0 0 0 2.83 0l5.2-5.2a2 2 0 0 0 .58-1.42V5a2 2 0 0 0-2-2h-8.8Zm6.8 3.75a1.75 1.75 0 1 1 0 3.5 1.75 1.75 0 0 1 0-3.5Z"/>
+                    </svg>
+                </div>
+                <h3>Label</h3>
+                <p>Users can label objects manually with polygons or use AI. AI can automatically place bounding boxes around objects.</p>
+            </article>
+
+            <article class="home-step-card" tabindex="0" role="button" aria-expanded="false">
+                <div class="home-step-number">3</div>
+                <div class="home-step-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 3 2 8.2 12 13.4 22 8.2 12 3Z"/>
+                        <path d="M6 10.2v4.6c0 .9 2.8 2.2 6 2.2s6-1.3 6-2.2v-4.6l-6 3.1-6-3.1Z"/>
+                        <path d="M21 9.6v4.3a1 1 0 0 1-2 0v-3.2l2-1.1Z"/>
+                    </svg>
+                </div>
+                <h3>Training</h3>
+                <p>The labeled images are used to train and improve the object detection model.</p>
+            </article>
+
+            <article class="home-step-card" tabindex="0" role="button" aria-expanded="false">
+                <div class="home-step-number">4</div>
+                <div class="home-step-icon">
+                    <svg viewBox="0 0 64 64" aria-hidden="true" focusable="false" class="detect-svg">
+                        <circle cx="24" cy="24" r="14" stroke-width="4"/>
+                        <circle cx="24" cy="24" r="9" stroke-width="3.4"/>
+                        <circle cx="24" cy="24" r="3" stroke-width="3"/>
+                        <line x1="34" y1="34" x2="47" y2="47" stroke-width="6"/>
+                    </svg>
+                </div>
+                <h3>Detect Object</h3>
+                <p>Capture or upload an image to detect objects in real-time.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-overlay">
+        <div class="modal-box">
+            <h2>📋 Registration Required</h2>
+            <p>You are not registered yet. Please create an account to access the upload feature.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn register" onclick="window.location.href='/register'">Register Now</button>
+                <button class="modal-btn login" onclick="window.location.href='/login'">Login</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleUploadClick() {
+            try {
+                const response = await fetch('/api/check-login');
+                const data = await response.json();
+
+                if (data.logged_in) {
+                    // User is logged in, redirect to upload
+                    window.location.href = '/dashboard';
+                } else {
+                    // User is not logged in, show modal
+                    document.getElementById('loginModal').classList.add('active');
+                }
+            } catch (error) {
+                console.error('Error checking login status:', error);
+                // Show modal on error
+                document.getElementById('loginModal').classList.add('active');
+            }
+        }
+
+        (function () {
+            const container = document.getElementById('homeHowSteps');
+            if (!container) {
+                return;
+            }
+
+            const cards = Array.from(container.querySelectorAll('.home-step-card'));
+            let pinnedIndex = -1;
+
+            function applyState(activeIndex) {
+                cards.forEach((card, index) => {
+                    const isActive = index === activeIndex;
+                    card.classList.toggle('active', isActive);
+                    card.classList.toggle('inactive', activeIndex !== -1 && !isActive);
+                    card.setAttribute('aria-expanded', String(isActive));
+                });
+            }
+
+            cards.forEach((card, index) => {
+                card.addEventListener('mouseenter', () => applyState(index));
+                card.addEventListener('focus', () => applyState(index));
+
+                card.addEventListener('click', () => {
+                    pinnedIndex = index;
+                    applyState(index);
+                });
+
+                card.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        pinnedIndex = index;
+                        applyState(index);
+                    }
+                });
+            });
+
+            container.addEventListener('mouseleave', () => {
+                if (pinnedIndex !== -1) {
+                    applyState(pinnedIndex);
+                } else {
+                    applyState(-1);
+                }
+            });
+
+            container.addEventListener('focusout', (event) => {
+                if (!container.contains(event.relatedTarget)) {
+                    if (pinnedIndex !== -1) {
+                        applyState(pinnedIndex);
+                    } else {
+                        applyState(-1);
+                    }
+                }
+            });
+
+            applyState(-1);
+        })();
+    </script>
+
+</body>
+</html>

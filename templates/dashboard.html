@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            height: 84px;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #14532d;
+            font-size: 34px;
+            font-weight: 700;
+        }
+
+        .brand-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #22c55e;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .logout-btn {
+            border: none;
+            text-decoration: none;
+            background: #16a34a;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 16px;
+            padding: 16px;
+        }
+
+        .side-card {
+            background: #ffffff;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            min-height: calc(100vh - 116px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .side-top {
+            padding: 16px 10px;
+        }
+
+        .side-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #14532d;
+            font-size: 30px;
+            font-weight: 700;
+            padding: 0 8px 12px;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        .menu-list {
+            list-style: none;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #374151;
+            text-decoration: none;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .menu-item.active {
+            background: #e7f5ec;
+            color: #15803d;
+        }
+
+        .side-bottom {
+            border-top: 1px solid #eef2f7;
+            padding: 12px 10px;
+        }
+
+        .workspace {
+            background: transparent;
+            padding: 18px 8px 8px;
+        }
+
+        .workspace h1 {
+            font-size: 46px;
+            margin-bottom: 8px;
+            color: #111827;
+            text-align: center;
+        }
+
+        .workspace p {
+            color: #6b7280;
+            font-size: 16px;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .unified-panel {
+            max-width: 760px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            padding: 18px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+        }
+
+        .unified-panel.capture-state {
+            max-width: none;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .mode-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: #1f2937;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 10px 18px;
+            cursor: pointer;
+        }
+
+        .mode-btn.active {
+            background: #16a34a;
+            border-color: #15803d;
+            color: #ffffff;
+        }
+
+        .mode-content {
+            display: none;
+        }
+
+        .mode-content.active {
+            display: block;
+        }
+
+        .panel-title {
+            color: #15803d;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+
+        .upload-area,
+        .capture-area {
+            width: 100%;
+            min-height: 120px;
+            border: 3px dashed #16a34a;
+            border-radius: 16px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #16a34a;
+            cursor: pointer;
+            padding: 20px;
+        }
+
+        .upload-interface {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            border: none;
+            border-radius: 0;
+            overflow: visible;
+            background: #ffffff;
+        }
+
+        .upload-left {
+            padding: 20px;
+            border-right: none;
+            background: #ffffff;
+        }
+
+        .upload-right {
+            padding: 14px;
+            min-height: 250px;
+            max-height: 280px;
+            overflow-y: auto;
+            background: #f7f7f7;
+        }
+
+        .upload-left .upload-area {
+            min-height: 210px;
+            border: none;
+            border-radius: 0;
+            background: transparent;
+            color: #1f2937;
+            padding: 18px;
+        }
+
+        .drop-icon {
+            width: 54px;
+            height: 54px;
+            border: 2px solid #2f8af6;
+            border-top-color: transparent;
+            border-radius: 12px;
+            position: relative;
+            margin-bottom: 14px;
+        }
+
+        .drop-icon::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 8px;
+            width: 2px;
+            height: 20px;
+            background: #2f8af6;
+            transform: translateX(-50%);
+        }
+
+        .drop-icon::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 6px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid #2f8af6;
+            border-right: 2px solid #2f8af6;
+            transform: translateX(-50%) rotate(-45deg);
+        }
+
+        .capture-area {
+            border: none;
+            background: transparent;
+            min-height: 0;
+            padding: 0;
+            cursor: default;
+        }
+
+        .capture-interface {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 260px;
+            gap: 14px;
+            align-items: start;
+        }
+
+        .capture-left {
+            min-width: 0;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .camera-card-head {
+            font-size: 38px;
+            font-weight: 700;
+            color: #111827;
+            padding: 14px 18px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .camera-card-body {
+            padding: 14px 18px 10px;
+        }
+
+        .camera-card-foot {
+            border-top: 1px solid #e5e7eb;
+            padding: 10px 18px;
+        }
+
+        .capture-right {
+            background: #f7f7f7;
+            border-radius: 10px;
+            padding: 10px;
+            min-height: 250px;
+            max-height: 560px;
+            overflow-y: auto;
+        }
+
+        .drop-sub {
+            color: #374151;
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
+        .drop-or {
+            color: #4b5563;
+            font-size: 34px;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .upload-pick-btn {
+            background: #2f8af6;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            min-width: 170px;
+            height: 40px;
+            font-size: 24px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .capture-area .drop-sub {
+            display: none;
+        }
+
+        .panel-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 0;
+        }
+
+        .action-btn {
+            margin-top: 2px;
+            background: #3b82f6;
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-btn.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        #video,
+        #canvas {
+            display: none;
+            width: 100%;
+            max-width: 520px;
+            border-radius: 12px;
+            margin-top: 10px;
+            border: 1px solid #d1d5db;
+            background: #ffffff;
+        }
+
+        .scanner-shell {
+            position: relative;
+            width: min(340px, 100%);
+            height: 255px;
+            border-radius: 3px;
+            overflow: hidden;
+            background: #d1d5db;
+            border: 1px solid #d1d5db;
+            margin: 0 auto;
+        }
+
+        .scanner-shell #video,
+        .scanner-shell #canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            margin-top: 0;
+            border: none;
+            border-radius: 0;
+            object-fit: cover;
+            background: #0f172a;
+            z-index: 0;
+        }
+
+        .scanner-overlay {
+            display: none;
+        }
+
+        .camera-permission-prompt {
+            position: absolute;
+            inset: 0;
+            z-index: 4;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(15, 23, 42, 0.58);
+            padding: 20px;
+        }
+
+        .camera-permission-prompt.active {
+            display: flex;
+        }
+
+        .camera-permission-card {
+            width: min(320px, 100%);
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+            transform: scale(0.7);
+            opacity: 0;
+            transform-origin: center;
+        }
+
+        .camera-permission-prompt.active .camera-permission-card {
+            animation: popupBloom 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes popupBloom {
+            0% {
+                transform: scale(0.7);
+                opacity: 0;
+            }
+            65% {
+                transform: scale(1.04);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .camera-permission-card p {
+            color: #1f2937;
+            font-size: 15px;
+            margin-bottom: 14px;
+        }
+
+        .camera-permission-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .camera-permission-btn {
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .camera-permission-btn.allow {
+            background: #16a34a;
+            color: #ffffff;
+        }
+
+        .camera-permission-btn.deny {
+            background: #e5e7eb;
+            color: #111827;
+        }
+
+        .scanner-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scanner-back {
+            width: 30px;
+            height: 30px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .scanner-title {
+            font-size: 30px;
+            font-weight: 700;
+            margin-top: 16px;
+        }
+
+        .scanner-subtitle {
+            font-size: 14px;
+            color: rgba(226, 232, 240, 0.95);
+            margin-top: 6px;
+        }
+
+        .scanner-frame {
+            position: absolute;
+            left: 50%;
+            top: 52%;
+            width: 230px;
+            height: 280px;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+        }
+
+        .scanner-corner {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border: 4px solid #f8fafc;
+            border-radius: 8px;
+        }
+
+        .scanner-corner.tl {
+            top: 0;
+            left: 0;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .scanner-corner.tr {
+            top: 0;
+            right: 0;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .scanner-corner.bl {
+            left: 0;
+            bottom: 0;
+            border-right: none;
+            border-top: none;
+        }
+
+        .scanner-corner.br {
+            right: 0;
+            bottom: 0;
+            border-left: none;
+            border-top: none;
+        }
+
+        .scanner-pulse {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 130px;
+            height: 130px;
+            border-radius: 65px;
+            background: rgba(74, 222, 128, 0.16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+
+        .scanner-pulse.active {
+            opacity: 1;
+        }
+
+        .scanner-pulse::before {
+            content: "";
+            position: absolute;
+            width: 98px;
+            height: 98px;
+            border-radius: 49px;
+            background: rgba(74, 222, 128, 0.2);
+            animation: scannerPulse 1.6s ease-in-out infinite;
+        }
+
+        .scanner-check {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            border-radius: 35px;
+            background: #86efac;
+            color: #f8fafc;
+            font-size: 38px;
+            line-height: 70px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        @keyframes scannerPulse {
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 0.65;
+            }
+            50% {
+                transform: scale(1.12);
+                opacity: 1;
+            }
+        }
+
+        .capture-preview {
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 0;
+        }
+
+        .capture-preview.has-files {
+            display: flex;
+        }
+
+        .capture-preview-empty {
+            color: #6b7280;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .capture-preview-item {
+            display: grid;
+            grid-template-columns: 48px 1fr 34px;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 8px 2px;
+        }
+
+        .capture-thumb-wrap {
+            width: 42px;
+            height: 42px;
+            position: relative;
+        }
+
+        .capture-preview-thumb {
+            width: 42px;
+            height: 42px;
+            object-fit: cover;
+            border-radius: 21px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+        }
+
+        .capture-preview-meta {
+            min-width: 0;
+        }
+
+        .capture-preview-name {
+            font-size: 14px;
+            color: #1f2937;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .capture-preview-delete {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #ef4444;
+            color: #ffffff;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .capture-preview-delete:hover {
+            background: #dc2626;
+        }
+
+        .capture-preview-delete svg {
+            width: 18px;
+            height: 18px;
+            stroke: #ffffff;
+            stroke-width: 2.2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .capture-preview-tick {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #16a34a;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 16px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+        }
+
+        .upload-preview {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .upload-preview.has-files {
+            display: flex;
+        }
+
+        .upload-preview-empty {
+            color: #6b7280;
+            font-size: 14px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .upload-preview-item {
+            display: grid;
+            grid-template-columns: 48px 1fr 34px;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 8px 2px;
+        }
+
+        .upload-file-thumb {
+            width: 42px;
+            height: 42px;
+            border-radius: 21px;
+            border: 1px solid #cbd5e1;
+            object-fit: cover;
+            background: #ffffff;
+        }
+
+        .upload-file-meta {
+            min-width: 0;
+        }
+
+        .upload-preview-name {
+            font-size: 14px;
+            color: #1f2937;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .upload-file-size {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .upload-file-delete {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #ef4444;
+            color: #ffffff;
+            line-height: 1;
+            cursor: pointer;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+        }
+
+        .upload-file-delete:hover {
+            background: #dc2626;
+        }
+
+        .upload-file-delete svg {
+            width: 18px;
+            height: 18px;
+            stroke: #ffffff;
+            stroke-width: 2.2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 700;
+            font-size: 14px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease, slideOut 0.3s ease 2.7s forwards;
+            max-width: 320px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #16a34a 0%, #22c55e 100%);
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+        }
+
+        @media (max-width: 980px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-interface {
+                grid-template-columns: 1fr;
+            }
+
+            .upload-left {
+                border-right: none;
+                border-bottom: 1px solid #eef2f7;
+            }
+
+            .capture-interface {
+                grid-template-columns: 1fr;
+            }
+
+            .capture-right {
+                min-height: 140px;
+                max-height: none;
+            }
+
+            .camera-card-head {
+                font-size: 30px;
+            }
+
+            .drop-sub {
+                font-size: 16px;
+            }
+
+            .drop-or {
+                font-size: 24px;
+            }
+
+            .upload-pick-btn {
+                min-width: 140px;
+                font-size: 18px;
+                height: 36px;
+            }
+
+            .side-card {
+                min-height: auto;
+            }
+
+            .workspace h1 {
+                font-size: 34px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <!-- <span class="brand-badge">📷</span> -->
+            Object Detection
+        </div>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </header>
+
+    <main class="dashboard-layout">
+        <aside class="side-card">
+            <div class="side-top">
+                <div class="side-title">
+                    <!-- <span>📸</span> -->
+                    <span>Object Detection</span>
+                </div>
+                <ul class="menu-list">
+                    <li><a href="#" id="sidebar-upload" class="menu-item active"><span>⬆</span><span>Upload</span></a></li>
+                    <li><a href="#" id="sidebar-capture" class="menu-item"><span>📷</span><span>Capture</span></a></li>
+                    <li><a href="/" class="menu-item"><span>🏠</span><span>Home</span></a></li>
+                    <li><a href="/#about" class="menu-item"><span>ℹ️</span><span>About</span></a></li>
+                    <li><a href="/how-it-works" class="menu-item"><span>🧭</span><span>How It Works</span></a></li>
+                </ul>
+            </div>
+            <div class="side-bottom">
+                <a href="/logout" class="menu-item"><span>⏻</span><span>Logout</span></a>
+            </div>
+        </aside>
+
+        <section class="workspace">
+            <h1 id="workspace-heading">Upload Image</h1>
+            <p>Upload an image to detect objects with confidence scores</p>
+
+            <section class="unified-panel" id="upload">
+                <div id="upload-mode" class="mode-content active">
+                    <form id="upload-form" enctype="multipart/form-data">
+                        <div class="upload-interface">
+                            <div class="upload-left">
+                                <div class="upload-area" id="upload-area" role="button" tabindex="0" aria-label="Click to Upload Image">
+                                    <div class="drop-icon"></div>
+                                    <div class="drop-sub">Drag and Drop file</div>
+                                    <div class="drop-or">or</div>
+                                    <button class="upload-pick-btn" id="upload-btn" type="button">Upload Image</button>
+                                </div>
+                            </div>
+                            <div class="upload-right">
+                                <div class="upload-preview-empty" id="upload-preview-empty">No files selected</div>
+                                <div class="upload-preview" id="upload-preview"></div>
+                            </div>
+                        </div>
+                        <input type="file" id="file-input" name="images" accept="image/*" multiple style="display:none;">
+                    </form>
+                </div>
+
+                <div id="capture-mode" class="mode-content">
+                    <div class="capture-interface">
+                        <div class="capture-left">
+                            <div class="camera-card-head">Camera</div>
+                            <div class="camera-card-body">
+                                <div class="capture-area" id="capture-area" role="button" tabindex="0" aria-label="Click to Instant Capture">
+                                    <div class="scanner-shell" id="scanner-shell">
+                                        <video id="video" autoplay muted playsinline></video>
+                                        <canvas id="canvas"></canvas>
+                                        <div class="camera-permission-prompt" id="camera-permission-prompt">
+                                            <div class="camera-permission-card">
+                                                <p>Give camera access to capture images.</p>
+                                                <div class="camera-permission-actions">
+                                                    <button type="button" class="camera-permission-btn allow" id="allow-camera-btn">Allow</button>
+                                                    <button type="button" class="camera-permission-btn deny" id="deny-camera-btn">Deny</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="scanner-overlay">
+                                            <div>
+                                                <div class="scanner-top">
+                                                    <div class="scanner-back">&#8592;</div>
+                                                </div>
+                                                <div class="scanner-title">Instant Capture</div>
+                                            </div>
+
+                                            <div class="scanner-frame">
+                                                <span class="scanner-corner tl"></span>
+                                                <span class="scanner-corner tr"></span>
+                                                <span class="scanner-corner bl"></span>
+                                                <span class="scanner-corner br"></span>
+                                                <div class="scanner-pulse">
+                                                    <div class="scanner-check" id="scanner-check" style="opacity: 0; transform: scale(0.6);">&#10003;</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="camera-card-foot">
+                                <div class="panel-actions">
+                                    <button class="action-btn" id="capture-btn" type="button" style="display:none;">Capture</button>
+                                    <button class="action-btn" id="submit-capture" type="button" style="display:none;">Submit</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="capture-right">
+                            <div class="capture-preview-empty" id="capture-preview-empty">No captures yet</div>
+                            <div class="capture-preview" id="capture-preview"></div>
+                        </div>
+                        </div>
+                </div>
+            </section>
+
+            <section id="about"></section>
+        </section>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script>
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        const sidebarUploadBtn = document.getElementById('sidebar-upload');
+        const sidebarCaptureBtn = document.getElementById('sidebar-capture');
+        const uploadMode = document.getElementById('upload-mode');
+        const captureMode = document.getElementById('capture-mode');
+        const workspaceHeading = document.getElementById('workspace-heading');
+        const uploadPanel = document.getElementById('upload');
+
+        function setMode(mode) {
+            const isUpload = mode === 'upload';
+            sidebarUploadBtn.classList.toggle('active', isUpload);
+            sidebarCaptureBtn.classList.toggle('active', !isUpload);
+            uploadMode.classList.toggle('active', isUpload);
+            captureMode.classList.toggle('active', !isUpload);
+            workspaceHeading.textContent = isUpload ? 'Upload Image' : 'Capture Image';
+            uploadPanel.classList.toggle('capture-state', !isUpload);
+
+            if (isUpload) {
+                stopCamera();
+                capturePreview.innerHTML = '';
+                capturePreview.classList.remove('has-files');
+                clearCapturedImages();
+                updateCaptureButtons();
+                hideCameraPermissionPrompt();
+            } else if (!stream && capturedImages.length === 0) {
+                showCameraPermissionPrompt();
+            }
+        }
+
+        sidebarUploadBtn.onclick = function(event) {
+            event.preventDefault();
+            setMode('upload');
+        };
+
+        sidebarCaptureBtn.onclick = function(event) {
+            event.preventDefault();
+            setMode('capture');
+        };
+
+        // Upload logic
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const uploadBtn = document.getElementById('upload-btn');
+        const uploadPreview = document.getElementById('upload-preview');
+        const uploadPreviewEmpty = document.getElementById('upload-preview-empty');
+        let selectedUploadFiles = [];
+
+        function syncSelectedFilesToInput() {
+            const dataTransfer = new DataTransfer();
+            selectedUploadFiles.forEach(file => dataTransfer.items.add(file));
+            fileInput.files = dataTransfer.files;
+        }
+
+        function updateUploadButtonState() {
+            const hasFiles = selectedUploadFiles.length > 0;
+            uploadBtn.textContent = hasFiles ? 'Submit' : 'Upload Image';
+            uploadBtn.type = hasFiles ? 'submit' : 'button';
+        }
+
+        function renderUploadPreview() {
+            uploadPreview.innerHTML = '';
+            const files = selectedUploadFiles;
+
+            if (files.length === 0) {
+                uploadPreview.classList.remove('has-files');
+                uploadPreviewEmpty.style.display = 'block';
+                return;
+            }
+
+            uploadPreviewEmpty.style.display = 'none';
+
+            files.forEach(file => {
+                const item = document.createElement('div');
+                item.className = 'upload-preview-item';
+
+                const thumb = document.createElement('img');
+                thumb.className = 'upload-file-thumb';
+                thumb.alt = file.name;
+
+                const meta = document.createElement('div');
+                meta.className = 'upload-file-meta';
+
+                const name = document.createElement('div');
+                name.className = 'upload-preview-name';
+                name.textContent = file.name;
+
+                const size = document.createElement('div');
+                size.className = 'upload-file-size';
+                size.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'upload-file-delete';
+                removeBtn.type = 'button';
+                removeBtn.title = 'Remove image';
+                removeBtn.setAttribute('aria-label', `Remove ${file.name}`);
+                removeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+                removeBtn.onclick = function(event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    selectedUploadFiles = selectedUploadFiles.filter(f => f !== file);
+                    syncSelectedFilesToInput();
+                    renderUploadPreview();
+                    updateUploadButtonState();
+                };
+
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    thumb.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+
+                meta.appendChild(name);
+                meta.appendChild(size);
+                item.appendChild(thumb);
+                item.appendChild(meta);
+                item.appendChild(removeBtn);
+                uploadPreview.appendChild(item);
+            });
+
+            uploadPreview.classList.add('has-files');
+        }
+
+        uploadArea.onclick = () => fileInput.click();
+        uploadBtn.onclick = function(event) {
+            event.stopPropagation();
+            if (selectedUploadFiles.length === 0) {
+                event.preventDefault();
+                fileInput.click();
+            }
+        };
+        uploadArea.onkeydown = function(event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                fileInput.click();
+            }
+        };
+        uploadArea.ondragover = e => { e.preventDefault(); uploadArea.style.background = '#eefcf3'; };
+        uploadArea.ondragleave = e => { e.preventDefault(); uploadArea.style.background = ''; };
+        uploadArea.ondrop = e => {
+            e.preventDefault();
+            selectedUploadFiles = Array.from(e.dataTransfer.files || []);
+            syncSelectedFilesToInput();
+            uploadArea.style.background = '';
+            renderUploadPreview();
+            updateUploadButtonState();
+        };
+
+        fileInput.addEventListener('change', function() {
+            selectedUploadFiles = Array.from(fileInput.files || []);
+            syncSelectedFilesToInput();
+            renderUploadPreview();
+            updateUploadButtonState();
+        });
+
+        document.getElementById('upload-form').onsubmit = async function(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            if (selectedUploadFiles.length === 0) {
+                showToast('Please select one or more images.', 'error');
+                return;
+            }
+
+            uploadBtn.classList.add('loading');
+            uploadBtn.textContent = 'Uploading...';
+            selectedUploadFiles.forEach(file => formData.append('images', file));
+
+            try {
+                const res = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await res.json();
+                if (data.success && data.filenames && data.filenames.length > 0) {
+                    showToast(`${data.filenames.length} image(s) uploaded successfully!`, 'success');
+                    const imagesParam = data.filenames.map(encodeURIComponent).join(',');
+                    const labelPhaseUrl = `/labelme?images=${imagesParam}&image=${encodeURIComponent(data.filenames[0])}`;
+                    localStorage.setItem('labelify_last_label_url', labelPhaseUrl);
+                    sessionStorage.removeItem('labelify_show_dashboard_next');
+                    window.location.href = labelPhaseUrl;
+                } else {
+                    showToast('Upload failed: ' + (data.error || 'Unknown error'), 'error');
+                    uploadBtn.classList.remove('loading');
+                    updateUploadButtonState();
+                }
+            } catch (error) {
+                showToast('Network error: ' + error.message, 'error');
+                uploadBtn.classList.remove('loading');
+                updateUploadButtonState();
+            }
+        };
+
+        // Capture logic
+        const captureBtn = document.getElementById('capture-btn');
+        const submitCaptureBtn = document.getElementById('submit-capture');
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const captureArea = document.getElementById('capture-area');
+        const capturePreview = document.getElementById('capture-preview');
+        const capturePreviewEmpty = document.getElementById('capture-preview-empty');
+        const cameraPermissionPrompt = document.getElementById('camera-permission-prompt');
+        const allowCameraBtn = document.getElementById('allow-camera-btn');
+        const denyCameraBtn = document.getElementById('deny-camera-btn');
+        const scannerPulse = document.querySelector('.scanner-pulse');
+        const scannerCheck = document.getElementById('scanner-check');
+        let stream;
+        let capturedImages = [];
+        let tickTimer = null;
+
+        function showCameraPermissionPrompt() {
+            cameraPermissionPrompt.classList.add('active');
+        }
+
+        function hideCameraPermissionPrompt() {
+            cameraPermissionPrompt.classList.remove('active');
+        }
+
+        function hideCaptureTick() {
+            scannerPulse.classList.remove('active');
+            scannerCheck.style.opacity = '0';
+            scannerCheck.style.transform = 'scale(0.6)';
+            if (tickTimer) {
+                clearTimeout(tickTimer);
+                tickTimer = null;
+            }
+        }
+
+        function showCaptureTick() {
+            scannerPulse.classList.add('active');
+            scannerCheck.style.opacity = '0';
+            scannerCheck.style.transform = 'scale(0.6)';
+            requestAnimationFrame(() => {
+                scannerCheck.style.opacity = '1';
+                scannerCheck.style.transform = 'scale(1)';
+            });
+            if (tickTimer) {
+                clearTimeout(tickTimer);
+            }
+            tickTimer = setTimeout(() => {
+                hideCaptureTick();
+            }, 1000);
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            video.style.display = 'none';
+            canvas.style.display = 'none';
+        }
+
+        function renderCapturePreview() {
+            capturePreview.innerHTML = '';
+
+            if (capturedImages.length === 0) {
+                capturePreview.classList.remove('has-files');
+                capturePreviewEmpty.style.display = 'block';
+                return;
+            }
+
+            capturePreviewEmpty.style.display = 'none';
+
+            capturedImages.forEach((itemData, index) => {
+                const item = document.createElement('div');
+                item.className = 'capture-preview-item';
+
+                const thumbWrap = document.createElement('div');
+                thumbWrap.className = 'capture-thumb-wrap';
+
+                const img = document.createElement('img');
+                img.className = 'capture-preview-thumb';
+                img.alt = itemData.name;
+                img.src = itemData.url;
+
+                const meta = document.createElement('div');
+                meta.className = 'capture-preview-meta';
+
+                const name = document.createElement('div');
+                name.className = 'capture-preview-name';
+                name.textContent = itemData.name;
+
+                const tick = document.createElement('span');
+                tick.className = 'capture-preview-tick';
+                tick.textContent = '✓';
+
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'capture-preview-delete';
+                removeBtn.type = 'button';
+                removeBtn.title = 'Remove capture';
+                removeBtn.setAttribute('aria-label', `Remove ${itemData.name}`);
+                removeBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+                removeBtn.onclick = function() {
+                    removeCapturedImage(index);
+                };
+
+                thumbWrap.appendChild(img);
+                thumbWrap.appendChild(tick);
+                meta.appendChild(name);
+                item.appendChild(thumbWrap);
+                item.appendChild(meta);
+                item.appendChild(removeBtn);
+                capturePreview.appendChild(item);
+            });
+
+            capturePreview.classList.add('has-files');
+        }
+
+        function updateCaptureButtons() {
+            if (stream) {
+                captureBtn.textContent = 'Capture';
+                captureBtn.style.display = 'inline-block';
+                submitCaptureBtn.style.display = capturedImages.length > 0 ? 'inline-block' : 'none';
+            } else if (capturedImages.length > 0) {
+                captureBtn.textContent = 'Capture Another';
+                captureBtn.style.display = 'inline-block';
+                submitCaptureBtn.style.display = 'inline-block';
+            } else {
+                captureBtn.textContent = 'Capture';
+                captureBtn.style.display = 'none';
+                submitCaptureBtn.style.display = 'none';
+            }
+        }
+
+        function clearCapturedImages() {
+            capturedImages.forEach(itemData => {
+                if (itemData.url) {
+                    URL.revokeObjectURL(itemData.url);
+                }
+            });
+            capturedImages = [];
+        }
+
+        function removeCapturedImage(index) {
+            const removed = capturedImages.splice(index, 1)[0];
+            if (removed && removed.url) {
+                URL.revokeObjectURL(removed.url);
+            }
+            renderCapturePreview();
+            updateCaptureButtons();
+        }
+
+        async function startCamera() {
+            stopCamera();
+            canvas.style.display = 'none';
+            video.style.display = 'none';
+            hideCameraPermissionPrompt();
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                video.srcObject = stream;
+                await video.play();
+                video.style.display = 'block';
+                captureBtn.style.display = 'inline-block';
+                captureBtn.textContent = 'Capture';
+                hideCaptureTick();
+            } catch (error) {
+                showToast('Could not open camera: ' + error.message, 'error');
+                showCameraPermissionPrompt();
+            }
+        }
+
+        allowCameraBtn.onclick = function() {
+            startCamera();
+        };
+
+        denyCameraBtn.onclick = function() {
+            hideCameraPermissionPrompt();
+            showToast('Camera access denied.', 'error');
+        };
+
+        async function submitCapturedImage() {
+            if (!capturedImages.length) {
+                showToast('Capture at least one image first.', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            capturedImages.forEach((itemData, index) => {
+                const fileName = itemData.name || `capture_${Date.now()}_${index + 1}.png`;
+                formData.append('images', itemData.blob, fileName);
+            });
+
+            submitCaptureBtn.classList.add('loading');
+            submitCaptureBtn.textContent = 'Submitting...';
+
+            try {
+                const response = await fetch('/upload', { method: 'POST', body: formData });
+                const data = await response.json();
+
+                if (data.success && data.filenames && data.filenames.length > 0) {
+                    const imagesParam = data.filenames.map(encodeURIComponent).join(',');
+                    const labelPhaseUrl = `/labelme?images=${imagesParam}&image=${encodeURIComponent(data.filenames[0])}`;
+                    localStorage.setItem('labelify_last_label_url', labelPhaseUrl);
+                    sessionStorage.removeItem('labelify_show_dashboard_next');
+                    window.location.href = labelPhaseUrl;
+                    return;
+                }
+
+                throw new Error(data.error || 'Upload failed');
+            } catch (error) {
+                showToast('Submit failed: ' + error.message, 'error');
+                submitCaptureBtn.classList.remove('loading');
+                submitCaptureBtn.textContent = 'Submit';
+            }
+        }
+
+        submitCaptureBtn.onclick = function() {
+            if (capturedImages.length > 0) {
+                submitCapturedImage();
+            }
+        };
+
+        captureBtn.onclick = function() {
+            if (!stream) {
+                startCamera();
+                return;
+            }
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0);
+            showCaptureTick();
+            canvas.toBlob(function(blob) {
+                if (!blob) {
+                    showToast('Could not capture image.', 'error');
+                    return;
+                }
+                const capturedName = `capture_${Date.now()}_${capturedImages.length + 1}.png`;
+                const previewUrl = URL.createObjectURL(blob);
+                capturedImages.push({ blob, name: capturedName, url: previewUrl });
+                renderCapturePreview();
+                updateCaptureButtons();
+                showToast('Image captured successfully!', 'success');
+            }, 'image/png');
+
+            // Keep the camera running after each capture to prevent black screen.
+            canvas.style.display = 'none';
+        };
+
+        updateUploadButtonState();
+        updateCaptureButtons();
+    </script>
+</body>
+</html>
